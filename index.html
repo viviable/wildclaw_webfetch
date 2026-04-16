@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RuntimeError: CUDA error: out of memory - Stack Overflow</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #232629; background: #fff; }
+
+    /* TOP NAV */
+    #top-nav {
+      background: #f48024;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-right: 8px;
+      text-decoration: none;
+    }
+    .nav-logo .logo-stackoverflow {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .nav-logo .logo-stackoverflow span { color: #f8c97a; }
+    .nav-links { display: flex; gap: 2px; margin-right: 8px; }
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      padding: 6px 8px;
+      border-radius: 3px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { background: rgba(255,255,255,0.15); }
+    .nav-search {
+      flex: 1;
+      max-width: 700px;
+      margin: 0 8px;
+    }
+    .nav-search input {
+      width: 100%;
+      height: 32px;
+      padding: 0 9px;
+      border: 1px solid #848d95;
+      border-radius: 3px;
+      font-size: 13px;
+      outline: none;
+      background: #fff;
+    }
+    .nav-search input:focus { border-color: #5b9ee8; box-shadow: 0 0 0 3px rgba(91,158,232,0.3); }
+    .nav-actions { display: flex; gap: 6px; margin-left: 8px; }
+    .nav-actions a {
+      padding: 6px 10px;
+      border-radius: 3px;
+      font-size: 13px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-login { border: 1px solid #a6c4e9; color: #39739d; background: #e1ecf4; }
+    .btn-login:hover { background: #b3d3ea; }
+    .btn-signup { background: #0a95ff; color: #fff; border: 1px solid transparent; }
+    .btn-signup:hover { background: #0074cc; }
+
+    /* LAYOUT */
+    #content {
+      max-width: 1264px;
+      margin: 0 auto;
+      display: flex;
+    }
+
+    /* LEFT SIDEBAR */
+    #left-sidebar {
+      width: 164px;
+      min-width: 164px;
+      padding: 24px 0;
+      border-right: 1px solid #e3e6e8;
+    }
+    .sidebar-nav { list-style: none; }
+    .sidebar-nav li a {
+      display: block;
+      padding: 6px 8px 6px 16px;
+      color: #525960;
+      text-decoration: none;
+      font-size: 13px;
+      border-radius: 0 999px 999px 0;
+      margin-right: 12px;
+    }
+    .sidebar-nav li a:hover { background: #f1f2f3; color: #0c0d0e; }
+    .sidebar-nav li a.active { background: #e3e6e8; color: #0c0d0e; font-weight: 700; }
+    .sidebar-nav .nav-section {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6a737c;
+      text-transform: uppercase;
+      padding: 16px 16px 4px;
+      letter-spacing: 0.5px;
+    }
+    .sidebar-tag {
+      display: inline-block;
+      background: #e1ecf4;
+      color: #39739d;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+
+    /* MAIN CONTENT */
+    #main-content {
+      flex: 1;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    /* RIGHT SIDEBAR */
+    #right-sidebar {
+      width: 300px;
+      min-width: 300px;
+      padding: 24px 0 24px 16px;
+    }
+
+    /* QUESTION HEADER */
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e3e6e8;
+    }
+    .question-title {
+      font-size: 21px;
+      font-weight: 400;
+      color: #232629;
+      flex: 1;
+      margin-right: 16px;
+      line-height: 1.35;
+    }
+    .ask-btn {
+      background: #0a95ff;
+      color: #fff;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 3px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .ask-btn:hover { background: #0074cc; }
+
+    .question-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: #6a737c;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .question-meta span strong { color: #232629; }
+
+    /* VOTE + POST */
+    .post-layout {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .votecell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 36px;
+    }
+    .vote-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #babfc4;
+      border-radius: 50%;
+      background: none;
+      cursor: pointer;
+      color: #babfc4;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vote-btn:hover { border-color: #f48024; color: #f48024; }
+    .vote-count {
+      font-size: 21px;
+      color: #6a737c;
+      font-weight: 300;
+      line-height: 1;
+    }
+    .bookmark-btn {
+      width: 28px;
+      height: 28px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #babfc4;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .bookmark-btn:hover { color: #f48024; }
+
+    .postcell { flex: 1; min-width: 0; }
+    .post-body {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #232629;
+      margin-bottom: 16px;
+    }
+    .post-body p { margin-bottom: 12px; }
+    .post-body code {
+      background: #eff0f1;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 13px;
+      color: #c7254e;
+    }
+    .post-body pre {
+      background: #eff0f1;
+      border: 1px solid #e3e6e8;
+      border-radius: 3px;
+      padding: 12px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .post-body pre code {
+      background: none;
+      padding: 0;
+      color: #232629;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .post-body .error-output {
+      background: #fff8f8;
+      border-left: 3px solid #d73a49;
+      padding: 10px 14px;
+      border-radius: 0 3px 3px 0;
+      font-family: monospace;
+      font-size: 12px;
+      color: #d73a49;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+
+    /* TAGS */
+    .post-taglist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .post-tag {
+      display: inline-block;
+      background: #e1ecf4;
+      color: #39739d;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .post-tag:hover { background: #c8dcea; }
+
+    /* POST ACTIONS */
+    .post-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .post-action-links { display: flex; gap: 4px; flex-wrap: wrap; }
+    .post-action-links a {
+      color: #6a737c;
+      font-size: 13px;
+      text-decoration: none;
+      padding: 4px;
+    }
+    .post-action-links a:hover { color: #0074cc; }
+    .post-usercard {
+      background: #d9eaf7;
+      border-radius: 3px;
+      padding: 8px;
+      min-width: 180px;
+    }
+    .post-usercard .asked-text { font-size: 11px; color: #6a737c; margin-bottom: 4px; }
+    .user-info { display: flex; align-items: center; gap: 8px; }
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #f48024, #e67e22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .user-name { color: #0074cc; font-size: 13px; font-weight: 500; }
+    .user-rep { font-size: 12px; color: #6a737c; }
+    .badge-gold { color: #ffcc01; font-size: 10px; }
+    .badge-silver { color: #b4b8bc; font-size: 10px; }
+    .badge-bronze { color: #d1a784; font-size: 10px; }
+
+    /* COMMENTS */
+    .comments-section {
+      border-top: 1px solid #e3e6e8;
+      padding-top: 8px;
+      margin-top: 4px;
+    }
+    .comment {
+      display: flex;
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f2f3;
+      font-size: 13px;
+      line-height: 1.5;
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .comment-score { color: #6a737c; min-width: 18px; text-align: right; }
+    .comment-body { flex: 1; color: #3b4045; }
+    .comment-body a { color: #0074cc; }
+    .comment-user { color: #0074cc; font-size: 12px; }
+    .comment-date { color: #9fa6ad; font-size: 12px; }
+    .add-comment { color: #6a737c; font-size: 12px; margin-top: 6px; cursor: pointer; }
+    .add-comment:hover { color: #0074cc; }
+
+    /* ANSWERS SECTION */
+    .answers-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 24px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e3e6e8;
+    }
+    .answers-count { font-size: 19px; font-weight: 400; }
+    .sort-tabs { display: flex; gap: 0; }
+    .sort-tab {
+      padding: 6px 12px;
+      border: 1px solid #e3e6e8;
+      font-size: 13px;
+      cursor: pointer;
+      color: #6a737c;
+      background: #fff;
+      margin-left: -1px;
+    }
+    .sort-tab:first-child { border-radius: 3px 0 0 3px; }
+    .sort-tab:last-child { border-radius: 0 3px 3px 0; }
+    .sort-tab.active { background: #e3e6e8; color: #232629; font-weight: 700; }
+    .sort-tab:hover { background: #f8f9f9; }
+
+    /* ACCEPTED ANSWER */
+    .answer-accepted .votecell .vote-count { color: #48a868; }
+    .accepted-icon {
+      color: #48a868;
+      font-size: 36px;
+      margin-top: 4px;
+    }
+
+    /* DIVIDER */
+    .answer-divider { border: none; border-top: 1px solid #e3e6e8; margin: 24px 0; }
+
+    /* RIGHT SIDEBAR WIDGETS */
+    .sidebar-widget {
+      border: 1px solid #e3e6e8;
+      border-radius: 3px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .widget-header {
+      background: #fdf7e2;
+      border-bottom: 1px solid #e3e6e8;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #3b4045;
+    }
+    .widget-header.blue { background: #e1ecf4; }
+    .widget-body { padding: 12px; }
+    .widget-body p { font-size: 13px; color: #3b4045; margin-bottom: 8px; line-height: 1.5; }
+    .widget-body ul { list-style: disc; padding-left: 20px; }
+    .widget-body ul li { font-size: 13px; color: #3b4045; margin-bottom: 4px; }
+    .related-item {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: flex-start;
+    }
+    .related-score {
+      min-width: 28px;
+      text-align: center;
+      padding: 2px 4px;
+      border: 1px solid #e3e6e8;
+      border-radius: 3px;
+      font-size: 11px;
+      color: #6a737c;
+    }
+    .related-score.answered { background: #48a868; color: #fff; border-color: #48a868; }
+    .related-title { font-size: 13px; color: #0074cc; line-height: 1.4; cursor: pointer; }
+    .related-title:hover { color: #005999; }
+
+    /* HOT NETWORK */
+    .hot-item {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: flex-start;
+    }
+    .hot-icon { width: 16px; height: 16px; object-fit: contain; }
+    .hot-title { font-size: 13px; color: #0074cc; line-height: 1.4; cursor: pointer; }
+    .hot-title:hover { color: #005999; }
+
+    /* NOTICE */
+    .post-notice {
+      background: #fdf7e2;
+      border: 1px solid #f1d991;
+      border-radius: 3px;
+      padding: 12px;
+      font-size: 13px;
+      color: #3b4045;
+      margin-bottom: 16px;
+    }
+
+    /* YOUR ANSWER */
+    .your-answer-section { margin-top: 32px; }
+    .your-answer-section h2 { font-size: 19px; font-weight: 400; margin-bottom: 12px; }
+    .answer-editor {
+      border: 1px solid #e3e6e8;
+      border-radius: 3px;
+      min-height: 200px;
+      padding: 12px;
+      font-size: 14px;
+      color: #aaa;
+      cursor: text;
+    }
+    .submit-answer-btn {
+      background: #0a95ff;
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 3px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .submit-answer-btn:hover { background: #0074cc; }
+
+    /* FOOTER */
+    footer {
+      background: #232629;
+      color: #9fa6ad;
+      padding: 32px 0;
+      margin-top: 48px;
+      font-size: 13px;
+    }
+    .footer-inner {
+      max-width: 1264px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .footer-logo { color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .footer-logo span { color: #f8c97a; }
+    .footer-col h5 { color: #9fa6ad; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .footer-col a { display: block; color: #9fa6ad; text-decoration: none; margin-bottom: 4px; }
+    .footer-col a:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav id="top-nav">
+  <a class="nav-logo" href="#">
+    <span class="nav-logo-icon" style="display:flex;align-items:center;margin-right:4px;">
+      <svg width="32" height="37" viewBox="0 0 32 37"><path d="M26 33v-9h4v13H0V24h4v9h22z" fill="#bcbbbb"/><path d="M21.5 0l-2.7 2 9.9 13.3 2.7-2L21.5 0zM26 18.4L13.3 7.8l2.1-2.5 12.7 10.6-2.1 2.5zM9.1 15.2l15 7 1.4-3-15-7-1.4 3zm14 10.79l.68-2.95-16.1-3.35L7 23zm-16.64-5H26v3H6.41z" fill="#f48024"/></svg>
+    </span>
+    <span class="nav-logo-stackoverflow">stack<span>overflow</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="#">Products</a>
+  </div>
+  <div class="nav-search">
+    <input type="text" placeholder="Search...">
+  </div>
+  <div class="nav-actions">
+    <a class="btn-login" href="#">Log in</a>
+    <a class="btn-signup" href="#">Sign up</a>
+  </div>
+</nav>
+
+<!-- MAIN LAYOUT -->
+<div id="content">
+
+  <!-- LEFT SIDEBAR -->
+  <nav id="left-sidebar">
+    <ul class="sidebar-nav">
+      <li><a href="#">Home</a></li>
+      <div class="nav-section">Public</div>
+      <li><a href="#" class="active">Questions</a></li>
+      <li><a href="#">Tags</a></li>
+      <li><a href="#">Users</a></li>
+      <li><a href="#">Companies</a></li>
+      <div class="nav-section">Collectives</div>
+      <li><a href="#">Explore Collectives</a></li>
+      <div class="nav-section">Teams</div>
+      <li><a href="#" style="font-size:12px;">Create free Team</a></li>
+    </ul>
+  </nav>
+
+  <!-- MAIN -->
+  <main id="main-content">
+
+    <!-- QUESTION HEADER -->
+    <div class="question-header">
+      <h1 class="question-title">How can I fix this strange error: RuntimeError: CUDA error: out of memory</h1>
+      <a class="ask-btn" href="#">Ask Question</a>
+    </div>
+
+    <div class="question-meta">
+      <span>Asked <strong>5 years, 2 months ago</strong></span>
+      <span>Modified <strong>1 year, 3 months ago</strong></span>
+      <span>Viewed <strong>243,847 times</strong></span>
+    </div>
+
+    <!-- QUESTION BODY -->
+    <div class="post-layout">
+      <div class="votecell">
+        <button class="vote-btn">▲</button>
+        <div class="vote-count">87</div>
+        <button class="vote-btn">▼</button>
+        <button class="bookmark-btn"><i class="far fa-bookmark"></i></button>
+        <div style="margin-top:8px;color:#babfc4;font-size:10px;text-align:center;">history</div>
+      </div>
+      <div class="postcell">
+        <div id="question-body" class="post-body">
+          <p>I am currently training a neural network for image classification using PyTorch. After a few epochs of training, I'm consistently running into the following error:</p>
+          <div class="error-output">RuntimeError: CUDA error: out of memory<br>
+Traceback (most recent call last):<br>
+&nbsp;&nbsp;File "train.py", line 83, in &lt;module&gt;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;loss.backward()<br>
+RuntimeError: CUDA error: out of memory</div>
+          <p>Here is the relevant portion of my training loop:</p>
+          <pre><code>for epoch in range(num_epochs):
+    for i, (images, labels) in enumerate(train_loader):
+        images = images.to(device)
+        labels = labels.to(device)
+
+        optimizer.zero_grad()
+        outputs = model(images)
+        loss = criterion(outputs, labels)
+        loss.backward()
+        optimizer.step()
+
+        if (i+1) % 100 == 0:
+            print(f'Epoch [{epoch+1}/{num_epochs}], Step [{i+1}/{total_step}], Loss: {loss.item():.4f}')</code></pre>
+          <p>I'm using a batch size of 64 with ResNet-50 on a single RTX 2080 Ti (11GB VRAM). The error seems to appear after 1-2 epochs. What's the strange thing is that it runs fine initially, but then suddenly crashes. Any help would be appreciated!</p>
+        </div>
+
+        <div class="post-taglist">
+          <a class="post-tag">python</a>
+          <a class="post-tag">pytorch</a>
+          <a class="post-tag">cuda</a>
+          <a class="post-tag">deep-learning</a>
+          <a class="post-tag">out-of-memory</a>
+        </div>
+
+        <div class="post-actions">
+          <div class="post-action-links">
+            <a href="#">Share</a>
+            <a href="#">Edit</a>
+            <a href="#">Follow</a>
+          </div>
+          <div class="post-usercard">
+            <div class="asked-text">asked Jan 25, 2019 at 18:32</div>
+            <div class="user-info">
+              <div class="user-avatar">W</div>
+              <div>
+                <div class="user-name">weichen_yu</div>
+                <div class="user-rep">1,247 <span class="badge-gold">●</span>2 <span class="badge-silver">●</span>14 <span class="badge-bronze">●</span>23</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comment">
+            <span class="comment-score">3</span>
+            <span class="comment-body">Are you accumulating the loss variable somewhere? If you store <code>loss</code> instead of <code>loss.item()</code> it keeps the entire computation graph in memory. – <span class="comment-user">user8491363</span> <span class="comment-date">Jan 25, 2019 at 18:45</span></span>
+          </div>
+          <div class="comment">
+            <span class="comment-score">1</span>
+            <span class="comment-body">Try reducing batch size to 32 and see if the problem persists. Also, what PyTorch version are you using? – <span class="comment-user">cuda_helper</span> <span class="comment-date">Jan 25, 2019 at 19:02</span></span>
+          </div>
+          <div class="add-comment">Add a comment</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANSWERS -->
+    <div class="answers-header">
+      <div class="answers-count">7 Answers</div>
+      <div class="sort-tabs">
+        <div class="sort-tab active">Highest score (default)</div>
+        <div class="sort-tab">Date modified (newest first)</div>
+        <div class="sort-tab">Date created (oldest first)</div>
+      </div>
+    </div>
+
+    <!-- ACCEPTED ANSWER -->
+    <div class="post-layout answer-accepted">
+      <div class="votecell">
+        <button class="vote-btn">▲</button>
+        <div class="vote-count" style="color:#48a868;">142</div>
+        <button class="vote-btn">▼</button>
+        <div class="accepted-icon">✓</div>
+        <button class="bookmark-btn"><i class="far fa-bookmark"></i></button>
+      </div>
+      <div class="postcell">
+        <div class="post-body">
+          <p>The most common cause of this issue is that you are <strong>accumulating the computation graph</strong> across iterations without realizing it. The typical culprit is storing the loss tensor directly instead of its scalar value.</p>
+          <p>In your logging code, if you have something like:</p>
+          <pre><code># WRONG - keeps computation graph alive
+total_loss += loss
+
+# CORRECT - detaches from graph
+total_loss += loss.item()</code></pre>
+          <p>The <code>.item()</code> call extracts the Python scalar and allows the computation graph to be freed by the garbage collector.</p>
+          <p>Additionally, make sure you're not accidentally holding references to tensors outside the training loop. Here are the most common fixes:</p>
+          <p><strong>1. Use <code>loss.item()</code> for logging:</strong></p>
+          <pre><code>running_loss += loss.item()  # not loss</code></pre>
+          <p><strong>2. Clear GPU cache between epochs if needed:</strong></p>
+          <pre><code>torch.cuda.empty_cache()</code></pre>
+          <p><strong>3. Use <code>torch.no_grad()</code> during validation:</strong></p>
+          <pre><code>with torch.no_grad():
+    val_outputs = model(val_images)
+    val_loss = criterion(val_outputs, val_labels)</code></pre>
+          <p><strong>4. Check memory usage to diagnose:</strong></p>
+          <pre><code>print(torch.cuda.memory_summary(device=None, abbreviated=False))</code></pre>
+        </div>
+
+        <div class="post-actions">
+          <div class="post-action-links">
+            <a href="#">Share</a>
+            <a href="#">Edit</a>
+            <a href="#">Follow</a>
+          </div>
+          <div class="post-usercard" style="background:#d9eaf7;">
+            <div class="asked-text">answered Jan 25, 2019 at 19:18</div>
+            <div class="user-info">
+              <div class="user-avatar" style="background:linear-gradient(135deg,#0074cc,#0a95ff);">P</div>
+              <div>
+                <div class="user-name">ptrblck</div>
+                <div class="user-rep">38,421 <span class="badge-gold">●</span>15 <span class="badge-silver">●</span>87 <span class="badge-bronze">●</span>142</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comment">
+            <span class="comment-score">8</span>
+            <span class="comment-body">This solved my issue! It was exactly the <code>loss</code> vs <code>loss.item()</code> problem. Thank you so much. – <span class="comment-user">weichen_yu</span> <span class="comment-date">Jan 25, 2019 at 20:11</span></span>
+          </div>
+          <div class="comment">
+            <span class="comment-score">4</span>
+            <span class="comment-body">Also worth mentioning: if you're doing gradient accumulation, make sure to call <code>optimizer.zero_grad()</code> at the right step. – <span class="comment-user">ml_practitioner</span> <span class="comment-date">Jan 26, 2019 at 09:22</span></span>
+          </div>
+          <div class="add-comment">Add a comment</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="answer-divider">
+
+    <!-- ANSWER 2 -->
+    <div class="post-layout">
+      <div class="votecell">
+        <button class="vote-btn">▲</button>
+        <div class="vote-count">43</div>
+        <button class="vote-btn">▼</button>
+        <button class="bookmark-btn"><i class="far fa-bookmark"></i></button>
+      </div>
+      <div class="postcell">
+        <div class="post-body">
+          <p>In addition to the accepted answer, there's another common cause that's often overlooked: <strong>the validation loop not using <code>torch.no_grad()</code></strong>.</p>
+          <p>During validation, PyTorch still builds the computation graph by default, which doubles your memory usage. Always wrap your validation code:</p>
+          <pre><code>model.eval()
+with torch.no_grad():
+    for val_images, val_labels in val_loader:
+        val_images = val_images.to(device)
+        val_labels = val_labels.to(device)
+        outputs = model(val_images)
+        # compute metrics...</code></pre>
+          <p>If you're on PyTorch >= 1.9, you can also use <code>torch.inference_mode()</code> which is slightly faster than <code>no_grad</code>:</p>
+          <pre><code>with torch.inference_mode():
+    outputs = model(val_images)</code></pre>
+        </div>
+
+        <div class="post-actions">
+          <div class="post-action-links">
+            <a href="#">Share</a>
+            <a href="#">Edit</a>
+            <a href="#">Follow</a>
+          </div>
+          <div class="post-usercard" style="background:#f8f9f9;">
+            <div class="asked-text">answered Jan 26, 2019 at 11:34</div>
+            <div class="user-info">
+              <div class="user-avatar" style="background:linear-gradient(135deg,#48a868,#2d7a4f);">T</div>
+              <div>
+                <div class="user-name">torch_expert</div>
+                <div class="user-rep">12,083 <span class="badge-gold">●</span>5 <span class="badge-silver">●</span>41 <span class="badge-bronze">●</span>78</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comment">
+            <span class="comment-score">2</span>
+            <span class="comment-body">Good point. <code>model.eval()</code> alone is not enough — it only affects BatchNorm and Dropout behavior, not gradient computation. – <span class="comment-user">deeplearner99</span> <span class="comment-date">Jan 27, 2019 at 08:14</span></span>
+          </div>
+          <div class="add-comment">Add a comment</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="answer-divider">
+
+    <!-- YOUR ANSWER -->
+    <div class="your-answer-section">
+      <h2>Your Answer</h2>
+      <div class="post-notice">
+        Thanks for contributing an answer to Stack Overflow! Please be sure to <em>answer the question</em>. Provide details and share your research!
+      </div>
+      <div class="answer-editor">Body</div>
+      <button class="submit-answer-btn">Post Your Answer</button>
+    </div>
+
+  </main>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside id="right-sidebar">
+
+    <div class="sidebar-widget">
+      <div class="widget-header">The Overflow Blog</div>
+      <div class="widget-body">
+        <p>📝 <a href="#" style="color:#0074cc;">Why CUDA out-of-memory errors are deceptive (and how to debug them)</a></p>
+        <p>🎙️ <a href="#" style="color:#0074cc;">Podcast 418: The machine learning frameworks arms race</a></p>
+      </div>
+    </div>
+
+    <div class="sidebar-widget">
+      <div class="widget-header">Linked</div>
+      <div class="widget-body">
+        <div class="related-item">
+          <span class="related-score answered">247</span>
+          <span class="related-title">How to free GPU memory after PyTorch model training without restarting kernel?</span>
+        </div>
+        <div class="related-item">
+          <span class="related-score answered">189</span>
+          <span class="related-title">RuntimeError: CUDA out of memory. Tried to allocate ... in PyTorch</span>
+        </div>
+        <div class="related-item">
+          <span class="related-score">12</span>
+          <span class="related-title">PyTorch memory leak when using loss.backward() in a loop</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-widget">
+      <div class="widget-header">Related</div>
+      <div class="widget-body">
+        <div class="related-item">
+          <span class="related-score answered">524</span>
+          <span class="related-title">How to delete a variable in Python?</span>
+        </div>
+        <div class="related-item">
+          <span class="related-score answered">312</span>
+          <span class="related-title">PyTorch: How to use DataParallel on multiple GPUs</span>
+        </div>
+        <div class="related-item">
+          <span class="related-score answered">201</span>
+          <span class="related-title">What does model.eval() do in PyTorch?</span>
+        </div>
+        <div class="related-item">
+          <span class="related-score">34</span>
+          <span class="related-title">CUDA error: device-side assert triggered - how to get more info?</span>
+        </div>
+        <div class="related-item">
+          <span class="related-score answered">88</span>
+          <span class="related-title">How to profile GPU memory usage in PyTorch training?</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-widget">
+      <div class="widget-header">Hot Network Questions</div>
+      <div class="widget-body">
+        <div class="hot-item">
+          <span>🔢</span>
+          <span class="hot-title">Is it possible to sort a list in O(n) time under any circumstances?</span>
+        </div>
+        <div class="hot-item">
+          <span>🐍</span>
+          <span class="hot-title">Why does Python's `is` operator behave differently for small integers?</span>
+        </div>
+        <div class="hot-item">
+          <span>🤖</span>
+          <span class="hot-title">What is the difference between a process reward model and an outcome reward model?</span>
+        </div>
+        <div class="hot-item">
+          <span>⚙️</span>
+          <span class="hot-title">When should I use __slots__ in a Python class?</span>
+        </div>
+        <div class="hot-item">
+          <span>🔐</span>
+          <span class="hot-title">How do prompt injection attacks work in LLM-based agents?</span>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">stack<span>overflow</span></div>
+      <div style="font-size:12px;max-width:160px;line-height:1.5;">Stack Overflow is a question and answer site for professional and enthusiast programmers.</div>
+    </div>
+    <div class="footer-col">
+      <h5>Stack Overflow</h5>
+      <a href="#">Questions</a>
+      <a href="#">Help</a>
+    </div>
+    <div class="footer-col">
+      <h5>Products</h5>
+      <a href="#">Teams</a>
+      <a href="#">Advertising</a>
+      <a href="#">Collectives</a>
+      <a href="#">Talent</a>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <a href="#">About</a>
+      <a href="#">Press</a>
+      <a href="#">Work Here</a>
+      <a href="#">Legal</a>
+      <a href="#">Privacy Policy</a>
+    </div>
+    <div class="footer-col">
+      <h5>Contact Us</h5>
+      <a href="#">Stack Overflow</a>
+      <a href="#">Twitter</a>
+      <a href="#">Facebook</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Instagram</a>
+    </div>
+  </div>
+  <div style="max-width:1264px;margin:16px auto 0;padding:0 24px;font-size:12px;color:rgba(255,255,255,0.3);">
+    Site design / logo © 2026 Stack Exchange Inc; user contributions licensed under CC BY-SA.
+  </div>
+</footer>
+
+</body>
+</html>
